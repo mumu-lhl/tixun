@@ -135,11 +135,19 @@ jobs:
           # mixture of builds or a checksum file from the previous build.
           exists=false
           if gh release view "$RELEASE_TAG" --json isDraft,name,body > existing-release.json 2>/dev/null; then
-            exists=true
-            # Preserve the original boundary when resuming this build after a
-            # failed upload or tag move.
-            python3 -c 'import json,os,pathlib; r=json.load(open("existing-release.json")); p=pathlib.Path("release-notes.md"); p.write_text(r["body"], encoding="utf-8") if r.get("isDraft") and r.get("name") == "题训 " + os.environ["BUILD_ID"] and r.get("body") else None'
-            gh release edit "$RELEASE_TAG" --draft=true --title "题训 ${BUILD_ID}" --notes-file release-notes.md
+            is_draft=$(python3 -c 'import json; print(str(json.load(open("existing-release.json"))["isDraft"]).lower())')
+            latest_tag=$(gh release list --exclude-drafts --limit 1 --json tagName -q '.[0].tagName' || true)
+            if [ "$is_draft" = false ] && [ "$latest_tag" != "$RELEASE_TAG" ]; then
+              echo "Latest release is '${latest_tag}'; recreating ${RELEASE_TAG} release."
+              gh release delete "$RELEASE_TAG" --cleanup-tag -y
+              git tag -d "$RELEASE_TAG" >/dev/null 2>&1 || true
+            else
+              exists=true
+              # Preserve the original boundary when resuming this build after a
+              # failed upload or tag move.
+              python3 -c 'import json,os,pathlib; r=json.load(open("existing-release.json")); p=pathlib.Path("release-notes.md"); p.write_text(r["body"], encoding="utf-8") if r.get("isDraft") and r.get("name") == "题训 " + os.environ["BUILD_ID"] and r.get("body") else None'
+              gh release edit "$RELEASE_TAG" --draft=true --title "题训 ${BUILD_ID}" --notes-file release-notes.md
+            fi
           fi
           old=$(git rev-parse -q --verify "refs/tags/${RELEASE_TAG}" || true)
           git tag -f "$RELEASE_TAG" "$GITHUB_SHA"
