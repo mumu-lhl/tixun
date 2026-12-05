@@ -11,13 +11,9 @@ extension _ChatComposer on _ConversationState {
     required bool keyboard,
     required bool shortInput,
     required String? sessionId,
-    required bool reserveQuickActions,
   }) => ConstrainedBox(
     constraints: BoxConstraints(
-      maxHeight: (constraints.maxHeight - (reserveQuickActions ? 40 : 0)).clamp(
-        0.0,
-        double.infinity,
-      ),
+      maxHeight: constraints.maxHeight.clamp(0.0, double.infinity),
     ),
     child: SingleChildScrollView(
       reverse: true,

@@ -149,8 +149,6 @@ class _ConversationState extends ConsumerState<Conversation> {
         MediaQuery.viewInsetsOf(context).bottom > 0 ||
         View.of(context).viewInsets.bottom > 0;
     final shortInput = keyboard || MediaQuery.sizeOf(context).height < 700;
-    final reserveQuickActions = c.messages.isNotEmpty && !shortInput;
-    final showQuickActions = reserveQuickActions && !c.busy;
     final viewport = MediaQuery.sizeOf(context);
     // A new session re-reports the composer geometry: the smoke script
     // waits for a fresh composer point after Ctrl+N.
@@ -213,19 +211,6 @@ class _ConversationState extends ConsumerState<Conversation> {
           child: Column(
             children: [
               _messagesPanel(context, c, colors),
-              // Hide optional actions while typing, leaving room for photos
-              // and the send button above the keyboard.
-              Visibility(
-                visible: showQuickActions,
-                maintainState: reserveQuickActions,
-                maintainAnimation: reserveQuickActions,
-                maintainSize: reserveQuickActions,
-                child: _quickActions(
-                  context,
-                  c,
-                  wrap: constraints.maxWidth >= 700,
-                ),
-              ),
               _composer(
                 context,
                 c,
@@ -236,58 +221,10 @@ class _ConversationState extends ConsumerState<Conversation> {
                 keyboard: keyboard,
                 shortInput: shortInput,
                 sessionId: sessionId,
-                reserveQuickActions: reserveQuickActions,
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _quickActions(
-    BuildContext context,
-    AppController c, {
-    required bool wrap,
-  }) {
-    final colors = Theme.of(context).colorScheme;
-    final quickActions = [
-      for (final text in [
-        context.l10n.giveMeAHint,
-        context.l10n.explainDifferently,
-        context.l10n.makeItSimpler,
-        context.l10n.showTheAnswer,
-        context.l10n.giveMeAnotherQuestion,
-      ])
-        ActionChip(
-          label: Text(text),
-          labelStyle: Theme.of(context).textTheme.labelLarge
-              ?.copyWith(color: colors.onSurface),
-          labelPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 5),
-          onPressed: () {
-            _input.text = text;
-            unawaited(c.draft(text));
-            _focus.requestFocus();
-          },
-        ),
-    ];
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 850),
-        child: wrap
-            ? SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  child: Wrap(spacing: 8, children: quickActions),
-                ),
-              )
-            : SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(spacing: 8, children: quickActions),
-              ),
       ),
     );
   }
