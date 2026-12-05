@@ -14,6 +14,15 @@ extension _DatabaseMigrations on AppDatabase {
     "CREATE INDEX learning_sentence_target ON learning_sentence_attempts(target_sense_id, occurred_at) WHERE correct IS NOT NULL",
   );
 
+  Future<void> _createTaskIndexes() async {
+    await customStatement(
+      "CREATE INDEX study_tasks_board_order ON study_tasks(board_id, sort_order, created_at)",
+    );
+    await customStatement(
+      "CREATE INDEX study_tasks_parent ON study_tasks(parent_id)",
+    );
+  }
+
   MigrationStrategy get _migrationStrategy => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
@@ -29,6 +38,7 @@ extension _DatabaseMigrations on AppDatabase {
       await _createTimelineIndex();
       await _createVisualIndexes();
       await _createA2uiIndexes();
+      await _createTaskIndexes();
       await customStatement(
         "CREATE INDEX learning_due ON learning_review_schedules(due_at)",
       );
@@ -176,6 +186,11 @@ extension _DatabaseMigrations on AppDatabase {
           """);
         }
         await _createSentenceTargetIndex();
+      }
+      if (from < 35) {
+        await m.createTable(taskBoards);
+        await m.createTable(studyTasks);
+        await _createTaskIndexes();
       }
       if (from >= 14 && from < 20) {
         await m.addColumn(aiUsageEvents, aiUsageEvents.tokenBreakdownJson);

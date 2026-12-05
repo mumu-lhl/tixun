@@ -58,6 +58,14 @@ class _StudyRecords extends StatelessWidget {
     child: Column(
       children: [
         ListTile(
+          key: const Key("open-tasks"),
+          leading: const Icon(Icons.checklist_outlined),
+          title: Text(context.l10n.tasksTitle),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () => context.push("/tasks"),
+        ),
+        const Divider(height: 1, indent: 16, endIndent: 16),
+        ListTile(
           key: const Key("open-timeline"),
           leading: const Icon(Icons.event_note_outlined),
           title: Text(context.l10n.timelineTitle),

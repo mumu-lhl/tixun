@@ -102,6 +102,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const TimelineScreen(),
           ),
           _materialRoute(
+            path: "/tasks",
+            builder: (_, _) => const TaskBoardsScreen(),
+          ),
+          _materialRoute(
             path: "/language",
             builder: (_, _) => const LanguageLearningScreen(),
           ),

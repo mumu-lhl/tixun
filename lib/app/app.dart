@@ -1,6 +1,7 @@
 import "dart:async";
 
 import "../features/timeline/timeline_screen.dart";
+import "../features/tasks/task_boards_screen.dart";
 import "../features/settings/ai_settings_screen.dart";
 import "../features/settings/ai_usage_screen.dart";
 import "../features/settings/ai_tools_settings.dart";

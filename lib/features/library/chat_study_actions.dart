@@ -40,6 +40,10 @@ const toolLabels = {
   "update_mistake": "修改错题",
   "delete_mistake": "错题移入回收区",
   "link_mistake_to_knowledge": "关联错题与知识",
+  "create_task_board": "创建任务表",
+  "create_tasks": "添加任务",
+  "update_tasks": "更新任务",
+  "delete_tasks": "删除任务",
 };
 const fieldLabels = {
   "purpose": "运行用途",
@@ -62,6 +66,10 @@ const fieldLabels = {
   // in read tools that never ask for confirmation.
   "expected_revision": "版本号",
   "image_indices": "引用图片序号",
+  "board_id": "任务表 ID",
+  "tasks": "任务内容",
+  "updates": "更新内容",
+  "ids": "任务 ID",
 };
 
 String? toolLabel(BuildContext context, String key) => switch (key) {
@@ -78,6 +86,10 @@ String? toolLabel(BuildContext context, String key) => switch (key) {
   "update_mistake" => context.l10n.updateMistake,
   "delete_mistake" => context.l10n.moveMistakeToTrash,
   "link_mistake_to_knowledge" => context.l10n.linkMistakeAndKnowledge,
+  "create_task_board" => context.l10n.createTaskBoard,
+  "create_tasks" => context.l10n.createTasks,
+  "update_tasks" => context.l10n.updateTasks,
+  "delete_tasks" => context.l10n.deleteTasks,
   _ => null,
 };
 
@@ -98,8 +110,50 @@ String? fieldLabel(BuildContext context, String key) => switch (key) {
   "suggested_reason" => context.l10n.aiProposedCauseNeedsConfirmation,
   "expected_revision" => context.l10n.versionNumber,
   "image_indices" => context.l10n.referencedImageIndices,
+  "board_id" => context.l10n.taskBoardIdLabel,
+  "tasks" => context.l10n.taskListLabel,
+  "updates" => context.l10n.taskUpdatesLabel,
+  "ids" => context.l10n.taskIdsLabel,
   _ => null,
 };
+
+String _formatToolArgValue(String key, Object? value) {
+  if (value is! List) return value.toString();
+  if (key == "tasks") {
+    final lines = <String>[];
+    void visit(List items, int depth) {
+      for (final item in items) {
+        if (item is Map) {
+          final indent = "  " * depth;
+          final title = item["title"]?.toString() ?? "";
+          final status = item["status"]?.toString();
+          lines.add("$indent- $title${status == null ? '' : ' ($status)'}");
+          if (item["children"] is List) {
+            visit(item["children"] as List, depth + 1);
+          }
+        }
+      }
+    }
+
+    visit(value, 0);
+    if (lines.isNotEmpty) return lines.join("\n");
+  }
+  if (key == "updates") {
+    final lines = <String>[];
+    for (final item in value) {
+      if (item is Map) {
+        final parts = <String>[
+          if (item["title"] != null) item["title"].toString(),
+          if (item["status"] != null) item["status"].toString(),
+          if (item["id"] != null && item["title"] == null) item["id"].toString(),
+        ];
+        lines.add("- ${parts.join(' · ')}");
+      }
+    }
+    if (lines.isNotEmpty) return lines.join("\n");
+  }
+  return value.join("、");
+}
 
 class ToolApprovalCard extends ConsumerWidget {
   const ToolApprovalCard({super.key});
@@ -177,9 +231,7 @@ class ToolApprovalCard extends ConsumerWidget {
                             PythonCodeView(e.value.toString(), fontSize: 12)
                           else
                             LearningMarkdown(
-                              e.value is List
-                                  ? (e.value as List).join("、")
-                                  : e.value.toString(),
+                              _formatToolArgValue(e.key, e.value),
                             ),
                         ],
                       ),

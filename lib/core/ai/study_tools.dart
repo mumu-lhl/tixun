@@ -9,6 +9,7 @@ import "../../features/library/study_store.dart";
 import "../../features/library/subject_scope.dart";
 import "../../features/review/review_store.dart";
 import "../../features/progress/learning_progress.dart";
+import "../../features/tasks/task_store.dart";
 import "../database/database.dart";
 import "ai_types.dart";
 export "ai_types.dart" show ToolCall;
@@ -17,7 +18,7 @@ part "study_tool_invocation.dart";
 
 const _string = {"type": "string"};
 
-enum StudyToolCategory { knowledge, mistakes, modules, progress, review }
+enum StudyToolCategory { knowledge, mistakes, modules, progress, review, tasks }
 
 const allStudyToolCategories = {...StudyToolCategory.values};
 String studyToolCategoriesKey(String sessionId) => "study_tools:$sessionId";
@@ -58,6 +59,12 @@ bool allowsStudyTool(
               : kind == "mistake" && mistakes),
     "get_learning_progress" => categories.contains(StudyToolCategory.progress),
     "schedule_review" => categories.contains(StudyToolCategory.review),
+    "list_task_boards" ||
+    "get_task_board" ||
+    "create_task_board" ||
+    "create_tasks" ||
+    "update_tasks" ||
+    "delete_tasks" => categories.contains(StudyToolCategory.tasks),
     _ => false,
   };
 }
@@ -233,7 +240,97 @@ final studyToolSchemas = [
     {"question_id": _string},
     ["question_id"],
   ),
+  _schema(
+    "list_task_boards",
+    "列出所有学习任务表（含标题、科目、备注与任务进度统计）。",
+    {},
+    [],
+  ),
+  _schema(
+    "get_task_board",
+    "读取指定任务表的完整树形任务列表与状态。",
+    {"board_id": _string},
+    ["board_id"],
+  ),
+  _schema(
+    "create_task_board",
+    "创建新的学习任务表，可同时附带初始树形任务（支持 children 子任务）。必须经用户确认。",
+    {
+      "title": _string,
+      "subject": _string,
+      "notes": _string,
+      "tasks": {
+        "type": "array",
+        "items": _taskSeedSchema,
+      },
+    },
+    ["title"],
+  ),
+  _schema(
+    "create_tasks",
+    "向指定任务表（及可选 parent_id 父任务下）批量添加任务或子任务树（支持 children）。必须经用户确认。",
+    {
+      "board_id": _string,
+      "parent_id": _string,
+      "tasks": {
+        "type": "array",
+        "items": _taskSeedSchema,
+      },
+    },
+    ["board_id", "tasks"],
+  ),
+  _schema(
+    "update_tasks",
+    "批量更新任务标题、备注、状态（todo / in_progress / done）或父级；有子任务时父级状态自动聚合，手动标为 done 会同步完成未完成子任务。必须经用户确认。",
+    {
+      "updates": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": _string,
+            "title": _string,
+            "notes": _string,
+            "status": {
+              "type": "string",
+              "enum": ["todo", "in_progress", "done"],
+            },
+            "parent_id": _string,
+          },
+          "required": ["id"],
+        },
+      },
+    },
+    ["updates"],
+  ),
+  _schema(
+    "delete_tasks",
+    "删除指定任务（含其子任务）并更新父级状态。必须经用户确认。",
+    {
+      "ids": {
+        "type": "array",
+        "items": _string,
+      },
+    },
+    ["ids"],
+  ),
 ];
+const _taskSeedSchema = {
+  "type": "object",
+  "properties": {
+    "title": _string,
+    "notes": _string,
+    "status": {
+      "type": "string",
+      "enum": ["todo", "in_progress", "done"],
+    },
+    "children": {
+      "type": "array",
+      "items": {"type": "object"},
+    },
+  },
+  "required": ["title"],
+};
 const _readTools = {
   "list_subject_modules",
   "search_knowledge",
@@ -241,6 +338,8 @@ const _readTools = {
   "search_mistakes",
   "get_mistake",
   "get_learning_progress",
+  "list_task_boards",
+  "get_task_board",
 };
 
 /// Writes are the study tools with a side effect; reads never change data.
@@ -364,11 +463,17 @@ class StudyToolRunner {
               [entry.key],
             );
           }
-          // Integer arrays (image_indices) validate elements as ints;
-          // every other array parameter is a list of strings.
           final itemType = (prop["items"] as Map?)?["type"];
           if (itemType == "integer") {
             if (v.any((e) => e is! int)) {
+              throw AppFormatException(
+                AppErrorCode.errorInvalidParameterType,
+                "参数 ${entry.key} 类型无效。",
+                [entry.key],
+              );
+            }
+          } else if (itemType == "object") {
+            if (v.any((e) => e is! Map)) {
               throw AppFormatException(
                 AppErrorCode.errorInvalidParameterType,
                 "参数 ${entry.key} 类型无效。",

@@ -289,10 +289,140 @@ extension _StudyToolInvocation on StudyToolRunner {
           "chat_count": chatCount.read<int>("n"),
           ...(await LearningProgress.load(db, subject: subjectScope)).toJson(),
         };
+      case "list_task_boards":
+        final taskStore = TaskStore(db);
+        try {
+          final summaries = await taskStore.listBoardSummaries();
+          return {
+            "boards": [
+              for (final s in summaries)
+                {
+                  "id": s.board.id,
+                  "title": s.board.title,
+                  "subject": s.board.subject,
+                  "notes": s.board.notes,
+                  "total_tasks": s.totalTasks,
+                  "done_tasks": s.doneTasks,
+                  "in_progress_tasks": s.inProgressTasks,
+                },
+            ],
+          };
+        } finally {
+          taskStore.dispose();
+        }
+      case "get_task_board":
+        final taskStore = TaskStore(db);
+        try {
+          final detail = await taskStore.boardDetail(text("board_id"));
+          return {
+            "board": {
+              "id": detail.board.id,
+              "title": detail.board.title,
+              "subject": detail.board.subject,
+              "notes": detail.board.notes,
+            },
+            "tasks": _encodeTaskTree(detail.tasks, null),
+          };
+        } finally {
+          taskStore.dispose();
+        }
+      case "create_task_board":
+        final taskStore = TaskStore(db);
+        try {
+          final seeds = _parseTaskSeeds(a["tasks"]);
+          final id = await taskStore.createBoardWithTasks(
+            title: text("title"),
+            subject: text("subject"),
+            notes: text("notes"),
+            tasks: seeds,
+          );
+          return {"id": id, "title": text("title")};
+        } finally {
+          taskStore.dispose();
+        }
+      case "create_tasks":
+        final taskStore = TaskStore(db);
+        try {
+          final seeds = _parseTaskSeeds(a["tasks"]);
+          final ids = await taskStore.createTaskTree(
+            boardId: text("board_id"),
+            parentId: (a["parent_id"] as String?)?.trim().isEmpty == true
+                ? null
+                : a["parent_id"] as String?,
+            tasks: seeds,
+          );
+          return {"board_id": text("board_id"), "created_ids": ids};
+        } finally {
+          taskStore.dispose();
+        }
+      case "update_tasks":
+        final taskStore = TaskStore(db);
+        try {
+          final rawUpdates = a["updates"] as List;
+          final patches = <TaskPatch>[
+            for (final item in rawUpdates)
+              if (item is Map)
+                TaskPatch(
+                  id: (item["id"] as String? ?? "").trim(),
+                  title: item["title"] as String?,
+                  notes: item["notes"] as String?,
+                  status: item["status"] as String?,
+                  parentId: item["parent_id"] as String?,
+                  updateParent: item.containsKey("parent_id"),
+                ),
+          ];
+          await taskStore.updateTasksBatch(patches);
+          return {"updated_count": patches.length};
+        } finally {
+          taskStore.dispose();
+        }
+      case "delete_tasks":
+        final taskStore = TaskStore(db);
+        try {
+          final ids = (a["ids"] as List).cast<String>();
+          await taskStore.deleteTasksBatch(ids);
+          return {"deleted_count": ids.length};
+        } finally {
+          taskStore.dispose();
+        }
       default:
         throw const AppFormatException(AppErrorCode.errorUnknownTool, "未知工具。");
     }
   }
+
+  List<TaskSeed> _parseTaskSeeds(Object? raw) {
+    if (raw == null) return const [];
+    if (raw is! List) {
+      throw const FormatException("Invalid tasks list");
+    }
+    return [
+      for (final item in raw)
+        if (item is Map)
+          TaskSeed(
+            title: (item["title"] as String? ?? "").trim(),
+            notes: (item["notes"] as String? ?? "").trim(),
+            status: (item["status"] as String? ?? taskTodo).trim(),
+            children: _parseTaskSeeds(item["children"]),
+          )
+        else
+          throw const FormatException("Invalid task item"),
+    ];
+  }
+
+  List<Map<String, dynamic>> _encodeTaskTree(
+    List<StudyTask> all,
+    String? parentId,
+  ) => [
+    for (final t in all)
+      if (t.parentId == parentId)
+        {
+          "id": t.id,
+          "title": t.title,
+          if (t.notes.isNotEmpty) "notes": t.notes,
+          "status": t.status,
+          "children": _encodeTaskTree(all, t.id),
+        },
+  ];
 
   Future<void> _validateSubjectScope(
     String name,

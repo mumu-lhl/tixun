@@ -1,4 +1,5 @@
 import "../features/timeline/timeline_store.dart";
+import "../features/tasks/task_store.dart";
 
 import "package:tixun/core/l10n/app_error.dart";
 
@@ -83,6 +84,7 @@ class AppController extends ChangeNotifier {
   late final StudyStore study = StudyStore(db, files);
   late final ExamStore exams = ExamStore(db, files);
   late final TimelineStore timeline = TimelineStore(db);
+  late final TaskStore tasks = TaskStore(db);
   late final ScratchStore scratch = ScratchStore(
     db,
     createChatOwner: (id) async {
@@ -634,6 +636,7 @@ class AppController extends ChangeNotifier {
     scratch.dispose();
     exams.dispose();
     timeline.dispose();
+    tasks.dispose();
     preferences.dispose();
     language.dispose();
     study.modules.dispose();
@@ -652,6 +655,7 @@ class AppController extends ChangeNotifier {
     await scratch.flush();
     await exams.whenIdle;
     await timeline.whenIdle;
+    await tasks.whenIdle;
     await preferences.whenIdle;
     await language.whenIdle;
     await study.modules.whenIdle;

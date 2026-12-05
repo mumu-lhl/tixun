@@ -18,6 +18,7 @@ part "a2ui_tables.dart";
 part "language_tables.dart";
 part "language_quick_tables.dart";
 part "language_generation_tables.dart";
+part "task_tables.dart";
 part "database_migrations.dart";
 
 class ChatSessions extends Table {
@@ -246,6 +247,8 @@ class AiModelPrices extends Table {
     LearningWrittenExams,
     LearningWrittenExamSections,
     LearningCourseAttempts,
+    TaskBoards,
+    StudyTasks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -253,7 +256,7 @@ class AppDatabase extends _$AppDatabase {
   factory AppDatabase.file(File file) =>
       AppDatabase(NativeDatabase.createInBackground(file));
   factory AppDatabase.memory() => AppDatabase(NativeDatabase.memory());
-  static const latestSchemaVersion = 34;
+  static const latestSchemaVersion = 35;
   @override
   int get schemaVersion => latestSchemaVersion;
   @override
