@@ -235,6 +235,7 @@ enum AppErrorCode {
   chatGPTUsesOnlyTheOfficial,
   connectedButNoResponseText,
   couldNotLoadChatGPTModels,
+  couldNotLoadProviderModels,
   couldNotOpenSystemBrowser,
   couldNotOpenSystemCamera,
   couldNotParseAChatGPT,

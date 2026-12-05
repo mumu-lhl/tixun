@@ -112,6 +112,7 @@ String? _generalErrorText(
   AppErrorCode.chatGPTUsesOnlyTheOfficial => l10n.chatGPTUsesOnlyTheOfficial,
   AppErrorCode.connectedButNoResponseText => l10n.connectedButNoResponseText,
   AppErrorCode.couldNotLoadChatGPTModels => l10n.couldNotLoadChatGPTModels,
+  AppErrorCode.couldNotLoadProviderModels => l10n.couldNotLoadProviderModels,
   AppErrorCode.couldNotOpenSystemBrowser => l10n.couldNotOpenSystemBrowser,
   AppErrorCode.couldNotOpenSystemCamera => l10n.couldNotOpenSystemCamera,
   AppErrorCode.couldNotParseAChatGPT => l10n.couldNotParseAChatGPT,

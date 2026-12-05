@@ -80,6 +80,10 @@ extension _UsagePrices on _AiUsageScreenState {
                             child: Text(context.l10n.providerDeepSeek),
                           ),
                           DropdownMenuItem(
+                            value: "tokenhub",
+                            child: Text(context.l10n.providerTokenHub),
+                          ),
+                          DropdownMenuItem(
                             value: "compatible",
                             child: Text(context.l10n.providerCompatible),
                           ),

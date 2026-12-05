@@ -23,6 +23,7 @@ import "preferences.dart";
 
 import "../core/ai/chat_provider.dart";
 import "../core/ai/provider_balance.dart";
+import "../core/ai/provider_models.dart";
 import "../core/ai/ai_usage_store.dart";
 import "../core/ai/chatgpt/auth.dart";
 import "../core/ai/chatgpt/responses.dart";
@@ -464,6 +465,7 @@ class AppController extends ChangeNotifier {
       preferences.hasApiKey(provider);
 
   late final _balanceClient = ProviderBalanceClient();
+  late final _modelsClient = ProviderModelsClient();
 
   Future<ProviderBalance?> cachedProviderBalance(
     ProviderConfig candidate,
@@ -491,6 +493,43 @@ class AppController extends ChangeNotifier {
         ? typed
         : await keys.read(providerKeyId(candidate)) ?? "";
     return (client ?? _balanceClient).deepSeek(
+      baseUrl: candidate.baseUrl,
+      apiKey: apiKey,
+      refresh: refresh,
+    );
+  }
+
+  Future<ProviderModelCatalog?> cachedProviderModels(
+    ProviderConfig candidate, {
+    String? key,
+  }) async {
+    final typed = key?.trim() ?? "";
+    final apiKey = typed.isNotEmpty
+        ? typed
+        : await keys.read(providerKeyId(candidate)) ?? "";
+    if (apiKey.trim().isEmpty) return null;
+    return _modelsClient.cached(baseUrl: candidate.baseUrl, apiKey: apiKey);
+  }
+
+  /// Reads the provider's `/models` catalog for TokenHub and OpenAI-compatible
+  /// endpoints; the key is resolved here so the UI never reads it directly.
+  Future<ProviderModelCatalog> providerModels(
+    ProviderConfig candidate, {
+    String? key,
+    ProviderModelsClient? client,
+    bool refresh = false,
+  }) async {
+    if (candidate.kind != "tokenhub" && candidate.kind != "compatible") {
+      throw const AiFailure.localized(
+        AppErrorCode.couldNotLoadProviderModels,
+        "无法获取模型列表，请检查 API 地址、密钥与网络。",
+      );
+    }
+    final typed = key?.trim() ?? "";
+    final apiKey = typed.isNotEmpty
+        ? typed
+        : await keys.read(providerKeyId(candidate)) ?? "";
+    return (client ?? _modelsClient).fetchModels(
       baseUrl: candidate.baseUrl,
       apiKey: apiKey,
       refresh: refresh,

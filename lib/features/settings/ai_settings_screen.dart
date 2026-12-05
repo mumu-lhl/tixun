@@ -1,4 +1,5 @@
 import "dart:async";
+import "dart:convert";
 
 import "package:tixun/core/l10n/app_error.dart";
 
@@ -12,6 +13,7 @@ import "../../app/controller.dart";
 import "../../core/ai/chat_provider.dart";
 import "../../core/ai/context_compactor.dart";
 import "../../core/ai/provider_balance.dart";
+import "../../core/ai/provider_models.dart";
 import "../../core/database/database.dart";
 import "../../core/l10n/app_strings.dart";
 import "../../core/l10n/app_error_localization.dart";
@@ -55,12 +57,23 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
   Object? _balanceFailure;
   bool _balanceLoading = false;
   int _balanceRequest = 0;
+  ProviderModelCatalog? _modelCatalog;
+  Object? _modelsFailure;
+  bool _modelsLoading = false;
+  int _modelsRequest = 0;
 
   void _resetBalance() {
     _balanceRequest++;
     _balance = null;
     _balanceFailure = null;
     _balanceLoading = false;
+  }
+
+  void _resetModels() {
+    _modelsRequest++;
+    _modelCatalog = null;
+    _modelsFailure = null;
+    _modelsLoading = false;
   }
 
   String _statusText(Object status) => switch (status) {
@@ -75,7 +88,7 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
   };
   bool _failure = false;
 
-  static const _kinds = ["deepseek", "compatible", "chatgpt"];
+  static const _kinds = ["deepseek", "tokenhub", "compatible", "chatgpt"];
   static const _deepseekModels = ["deepseek-flash", "deepseek-v4-pro"];
   String? _reasoningLevels;
   List<String> get _efforts => AiOptions(_candidate()).reasoningEfforts;
@@ -124,11 +137,12 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
         return;
       }
       setState(() => _hasSavedKey = hasKey);
-      if (hasKey &&
-          !controller.demo &&
-          _kind == "deepseek" &&
-          _key.text.isEmpty) {
-        await _loadBalance(refresh: false);
+      if (hasKey && !controller.demo && _key.text.isEmpty) {
+        if (_kind == "deepseek") {
+          await _loadBalance(refresh: false);
+        } else if (_kind == "tokenhub" || _kind == "compatible") {
+          await _loadModels(refresh: false);
+        }
       }
     } catch (_) {
       if (mounted) setState(() => _hasSavedKey = null);
@@ -165,6 +179,66 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
     } finally {
       if (current()) setState(() => _balanceLoading = false);
     }
+  }
+
+  Future<void> _loadModels({bool refresh = true}) async {
+    if (_modelsLoading) return;
+    final request = ++_modelsRequest;
+    final controller = ref.read(appControllerProvider);
+    final candidate = _candidate();
+    final key = _key.text;
+    bool current() => mounted && request == _modelsRequest;
+    setState(() {
+      _modelsLoading = true;
+      _modelsFailure = null;
+    });
+    try {
+      final cached = await controller.cachedProviderModels(candidate, key: key);
+      if (current() && cached != null) {
+        setState(() => _modelCatalog = cached);
+      }
+      if (!current()) return;
+      final catalog = await controller.providerModels(
+        candidate,
+        key: key,
+        refresh: refresh,
+      );
+      if (!current()) return;
+      setState(() => _modelCatalog = catalog);
+      if (refresh && _model.text.trim().isEmpty && catalog.models.isNotEmpty) {
+        _selectFetchedModel(catalog.models.first);
+      }
+    } catch (e) {
+      if (current()) setState(() => _modelsFailure = e);
+    } finally {
+      if (current()) setState(() => _modelsLoading = false);
+    }
+  }
+
+  void _selectFetchedModel(ProviderModelInfo info) {
+    _mutate(() {
+      _model.text = info.id;
+      if (info.supportsVision != null) {
+        _vision = info.supportsVision!;
+      }
+      if (info.supportsTools != null) {
+        _supportsTools = info.supportsTools!;
+      }
+      _reasoningLevels = info.reasoningEfforts != null
+          ? jsonEncode(info.reasoningEfforts)
+          : null;
+      if (info.supportsThinking != null) {
+        _supportsThinking = info.supportsThinking!;
+        if (!_supportsThinking) _thinking = false;
+      }
+      _effort = AiOptions(_candidate()).preferredEffort;
+      if (info.contextLength != null) {
+        _maxContext.text = info.contextLength!
+            .clamp(4096, 1048576)
+            .toString();
+      }
+    });
+    _scheduleSave();
   }
 
   @override
@@ -291,18 +365,21 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
       _hasSavedKey = null;
       _status = null;
       _resetBalance();
+      _resetModels();
       if (previous?.kind == kind) {
         _applyConfig(previous!);
       } else {
         _kind = kind;
         _reasoningLevels = null;
-        _base.text = kind == "deepseek"
-            ? "https://api.deepseek.com"
-            : "https://api.openai.com/v1";
+        _base.text = switch (kind) {
+          "deepseek" => "https://api.deepseek.com",
+          "tokenhub" => tokenHubDefaultBaseUrl,
+          _ => "https://api.openai.com/v1",
+        };
         _model.text = kind == "deepseek" ? "deepseek-flash" : "";
-        _vision = kind == "deepseek";
-        _supportsThinking = kind == "deepseek";
-        _supportsTools = kind == "deepseek";
+        _vision = kind == "deepseek" || kind == "tokenhub";
+        _supportsThinking = kind == "deepseek" || kind == "tokenhub";
+        _supportsTools = kind == "deepseek" || kind == "tokenhub";
         _thinking = false;
         _effort = AiOptions(_candidate()).preferredEffort;
       }
@@ -370,6 +447,10 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
                     const DropdownMenuItem(
                       value: "deepseek",
                       child: Text("DeepSeek"),
+                    ),
+                    DropdownMenuItem(
+                      value: "tokenhub",
+                      child: Text(context.l10n.providerTokenHub),
                     ),
                     const DropdownMenuItem(
                       value: "compatible",
