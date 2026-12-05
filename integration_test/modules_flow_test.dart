@@ -74,10 +74,19 @@ void main() {
       await t.pumpAndSettle();
       await ready(
         t,
-        () => find.byKey(const Key("assign-modules")).evaluate().isNotEmpty,
+        () =>
+            find.byKey(const Key("assign-modules")).evaluate().isNotEmpty &&
+            t.widget<TextButton>(find.byKey(const Key("assign-modules"))).onPressed != null,
       );
       await click(t, find.byKey(const Key("assign-modules")));
-      await click(t, find.widgetWithText(CheckboxListTile, "单调性与最值"));
+      await ready(
+        t,
+        () => find
+            .widgetWithText(CheckboxListTile, "函数与导数 / 单调性与最值")
+            .evaluate()
+            .isNotEmpty,
+      );
+      await click(t, find.widgetWithText(CheckboxListTile, "函数与导数 / 单调性与最值"));
       await click(t, find.widgetWithText(FilledButton, "保存"));
       await ready(
         t,
@@ -103,10 +112,19 @@ void main() {
       await t.pumpAndSettle();
       await ready(
         t,
-        () => find.byKey(const Key("assign-modules")).evaluate().isNotEmpty,
+        () =>
+            find.byKey(const Key("assign-modules")).evaluate().isNotEmpty &&
+            t.widget<TextButton>(find.byKey(const Key("assign-modules"))).onPressed != null,
       );
       await click(t, find.byKey(const Key("assign-modules")));
-      await click(t, find.widgetWithText(CheckboxListTile, "单调性与最值"));
+      await ready(
+        t,
+        () => find
+            .widgetWithText(CheckboxListTile, "函数与导数 / 单调性与最值")
+            .evaluate()
+            .isNotEmpty,
+      );
+      await click(t, find.widgetWithText(CheckboxListTile, "函数与导数 / 单调性与最值"));
       await click(t, find.widgetWithText(FilledButton, "保存"));
       await ready(
         t,
