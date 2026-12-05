@@ -446,7 +446,9 @@ extension _ApiSettingsFields on _AiSettingsScreenState {
         context.l10n.modelNoToolsBadge,
       if (info.reasoningEfforts != null && info.reasoningEfforts!.isNotEmpty)
         info.reasoningEfforts!
-            .map((e) => reasoningEffortLabel(context, AiOptions(_candidate()), e))
+            .map(
+              (e) => reasoningEffortLabel(context, AiOptions(_candidate()), e),
+            )
             .join(" / "),
       if (info.contextLength != null)
         context.l10n.modelContextLengthBadge(info.contextLength!),

@@ -240,12 +240,7 @@ final studyToolSchemas = [
     {"question_id": _string},
     ["question_id"],
   ),
-  _schema(
-    "list_task_boards",
-    "列出所有学习任务表（含标题、科目、备注与任务进度统计）。",
-    {},
-    [],
-  ),
+  _schema("list_task_boards", "列出所有学习任务表（含标题、科目、备注与任务进度统计）。", {}, []),
   _schema(
     "get_task_board",
     "读取指定任务表的完整树形任务列表与状态。",
@@ -259,10 +254,7 @@ final studyToolSchemas = [
       "title": _string,
       "subject": _string,
       "notes": _string,
-      "tasks": {
-        "type": "array",
-        "items": _taskSeedSchema,
-      },
+      "tasks": {"type": "array", "items": _taskSeedSchema},
     },
     ["title"],
   ),
@@ -272,10 +264,7 @@ final studyToolSchemas = [
     {
       "board_id": _string,
       "parent_id": _string,
-      "tasks": {
-        "type": "array",
-        "items": _taskSeedSchema,
-      },
+      "tasks": {"type": "array", "items": _taskSeedSchema},
     },
     ["board_id", "tasks"],
   ),
@@ -307,10 +296,7 @@ final studyToolSchemas = [
     "delete_tasks",
     "删除指定任务（含其子任务）并更新父级状态。必须经用户确认。",
     {
-      "ids": {
-        "type": "array",
-        "items": _string,
-      },
+      "ids": {"type": "array", "items": _string},
     },
     ["ids"],
   ),

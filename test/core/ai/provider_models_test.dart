@@ -112,58 +112,61 @@ void main() {
   });
 
   group("ProviderModelsClient", () {
-    test("fetches, caches, refreshes, and isolates by endpoint and key", () async {
-      var calls = 0;
-      String? lastAuth;
-      String? lastPath;
-      final dio = Dio(BaseOptions(validateStatus: (_) => true))
-        ..httpClientAdapter = FixtureAdapter((options) {
-          calls++;
-          lastAuth = options.headers["Authorization"] as String?;
-          lastPath = options.uri.toString();
-          return fixtureJson({
-            "object": "list",
-            "data": [
-              {"id": "model-$calls", "object": "model"},
-            ],
+    test(
+      "fetches, caches, refreshes, and isolates by endpoint and key",
+      () async {
+        var calls = 0;
+        String? lastAuth;
+        String? lastPath;
+        final dio = Dio(BaseOptions(validateStatus: (_) => true))
+          ..httpClientAdapter = FixtureAdapter((options) {
+            calls++;
+            lastAuth = options.headers["Authorization"] as String?;
+            lastPath = options.uri.toString();
+            return fixtureJson({
+              "object": "list",
+              "data": [
+                {"id": "model-$calls", "object": "model"},
+              ],
+            });
           });
-        });
 
-      final client = ProviderModelsClient(client: dio);
-      final first = await client.fetchModels(
-        baseUrl: "$tokenHubDefaultBaseUrl/",
-        apiKey: "secret-1",
-      );
-      expect(calls, 1);
-      expect(lastPath, "$tokenHubDefaultBaseUrl/models");
-      expect(lastAuth, "Bearer secret-1");
-      expect(first.models.single.id, "model-1");
+        final client = ProviderModelsClient(client: dio);
+        final first = await client.fetchModels(
+          baseUrl: "$tokenHubDefaultBaseUrl/",
+          apiKey: "secret-1",
+        );
+        expect(calls, 1);
+        expect(lastPath, "$tokenHubDefaultBaseUrl/models");
+        expect(lastAuth, "Bearer secret-1");
+        expect(first.models.single.id, "model-1");
 
-      // Cached hit.
-      final cached = await client.fetchModels(
-        baseUrl: tokenHubDefaultBaseUrl,
-        apiKey: "secret-1",
-      );
-      expect(calls, 1);
-      expect(cached.models.single.id, "model-1");
+        // Cached hit.
+        final cached = await client.fetchModels(
+          baseUrl: tokenHubDefaultBaseUrl,
+          apiKey: "secret-1",
+        );
+        expect(calls, 1);
+        expect(cached.models.single.id, "model-1");
 
-      // Explicit refresh bypasses cache.
-      final refreshed = await client.fetchModels(
-        baseUrl: tokenHubDefaultBaseUrl,
-        apiKey: "secret-1",
-        refresh: true,
-      );
-      expect(calls, 2);
-      expect(refreshed.models.single.id, "model-2");
+        // Explicit refresh bypasses cache.
+        final refreshed = await client.fetchModels(
+          baseUrl: tokenHubDefaultBaseUrl,
+          apiKey: "secret-1",
+          refresh: true,
+        );
+        expect(calls, 2);
+        expect(refreshed.models.single.id, "model-2");
 
-      // Different endpoint isolates cache.
-      final intl = await client.fetchModels(
-        baseUrl: tokenHubIntlBaseUrl,
-        apiKey: "secret-1",
-      );
-      expect(calls, 3);
-      expect(intl.models.single.id, "model-3");
-    });
+        // Different endpoint isolates cache.
+        final intl = await client.fetchModels(
+          baseUrl: tokenHubIntlBaseUrl,
+          apiKey: "secret-1",
+        );
+        expect(calls, 3);
+        expect(intl.models.single.id, "model-3");
+      },
+    );
 
     test("maps auth, rate limit, and missing key errors", () async {
       var status = 401;
@@ -176,20 +179,32 @@ void main() {
       await expectLater(
         client.fetchModels(baseUrl: tokenHubDefaultBaseUrl, apiKey: ""),
         throwsA(
-          isA<AiFailure>().having((e) => e.code, "code", AppErrorCode.saveAnAPIKeyIn),
+          isA<AiFailure>().having(
+            (e) => e.code,
+            "code",
+            AppErrorCode.saveAnAPIKeyIn,
+          ),
         ),
       );
       await expectLater(
         client.fetchModels(baseUrl: tokenHubDefaultBaseUrl, apiKey: "k1"),
         throwsA(
-          isA<AiFailure>().having((e) => e.code, "code", AppErrorCode.theAPIKeyIsInvalid),
+          isA<AiFailure>().having(
+            (e) => e.code,
+            "code",
+            AppErrorCode.theAPIKeyIsInvalid,
+          ),
         ),
       );
       status = 429;
       await expectLater(
         client.fetchModels(baseUrl: tokenHubDefaultBaseUrl, apiKey: "k2"),
         throwsA(
-          isA<AiFailure>().having((e) => e.code, "code", AppErrorCode.tooManyRequestsTryAgain),
+          isA<AiFailure>().having(
+            (e) => e.code,
+            "code",
+            AppErrorCode.tooManyRequestsTryAgain,
+          ),
         ),
       );
       status = 404;

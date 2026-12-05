@@ -35,7 +35,10 @@ void main() {
 
     final summaries = await store.listBoardSummaries();
     expect(summaries.length, 2);
-    expect(summaries.map((s) => s.board.title), containsAll(["首考知识点梳理", "查漏补缺"]));
+    expect(
+      summaries.map((s) => s.board.title),
+      containsAll(["首考知识点梳理", "查漏补缺"]),
+    );
 
     await store.deleteBoard(b1);
     final remaining = await store.listBoardSummaries();
@@ -43,90 +46,102 @@ void main() {
     expect(remaining.single.doneTasks, 1);
   });
 
-  test("aggregates parent status and supports manual parent completion", () async {
-    final boardId = await store.createBoardWithTasks(
-      title: "首考复习",
-      tasks: const [
-        TaskSeed(
-          title: "电磁学",
-          children: [
-            TaskSeed(title: "库仑定律"),
-            TaskSeed(
-              title: "电磁感应",
-              children: [
-                TaskSeed(title: "法拉第定律"),
-                TaskSeed(title: "楞次定律"),
-              ],
-            ),
-          ],
-        ),
-      ],
-    );
+  test(
+    "aggregates parent status and supports manual parent completion",
+    () async {
+      final boardId = await store.createBoardWithTasks(
+        title: "首考复习",
+        tasks: const [
+          TaskSeed(
+            title: "电磁学",
+            children: [
+              TaskSeed(title: "库仑定律"),
+              TaskSeed(
+                title: "电磁感应",
+                children: [
+                  TaskSeed(title: "法拉第定律"),
+                  TaskSeed(title: "楞次定律"),
+                ],
+              ),
+            ],
+          ),
+        ],
+      );
 
-    final initial = (await store.boardDetail(boardId)).tasks;
-    final root = initial.firstWhere((t) => t.title == "电磁学");
-    final coulomb = initial.firstWhere((t) => t.title == "库仑定律");
-    final induction = initial.firstWhere((t) => t.title == "电磁感应");
-    final faraday = initial.firstWhere((t) => t.title == "法拉第定律");
-    final lenz = initial.firstWhere((t) => t.title == "楞次定律");
+      final initial = (await store.boardDetail(boardId)).tasks;
+      final root = initial.firstWhere((t) => t.title == "电磁学");
+      final coulomb = initial.firstWhere((t) => t.title == "库仑定律");
+      final induction = initial.firstWhere((t) => t.title == "电磁感应");
+      final faraday = initial.firstWhere((t) => t.title == "法拉第定律");
+      final lenz = initial.firstWhere((t) => t.title == "楞次定律");
 
-    expect(root.status, taskTodo);
-    expect(induction.status, taskTodo);
+      expect(root.status, taskTodo);
+      expect(induction.status, taskTodo);
 
-    // Completing one leaf moves ancestors to in_progress.
-    await store.setTaskStatus(faraday.id, taskDone);
-    var after = {
-      for (final t in (await store.boardDetail(boardId)).tasks) t.id: t,
-    };
-    expect(after[induction.id]!.status, taskInProgress);
-    expect(after[root.id]!.status, taskInProgress);
+      // Completing one leaf moves ancestors to in_progress.
+      await store.setTaskStatus(faraday.id, taskDone);
+      var after = {
+        for (final t in (await store.boardDetail(boardId)).tasks) t.id: t,
+      };
+      expect(after[induction.id]!.status, taskInProgress);
+      expect(after[root.id]!.status, taskInProgress);
 
-    // Completing sibling leaf completes intermediate parent, root still in_progress.
-    await store.setTaskStatus(lenz.id, taskDone);
-    after = {for (final t in (await store.boardDetail(boardId)).tasks) t.id: t};
-    expect(after[induction.id]!.status, taskDone);
-    expect(after[root.id]!.status, taskInProgress);
+      // Completing sibling leaf completes intermediate parent, root still in_progress.
+      await store.setTaskStatus(lenz.id, taskDone);
+      after = {
+        for (final t in (await store.boardDetail(boardId)).tasks) t.id: t,
+      };
+      expect(after[induction.id]!.status, taskDone);
+      expect(after[root.id]!.status, taskInProgress);
 
-    // Reopening a leaf moves ancestors back to in_progress.
-    await store.setTaskStatus(lenz.id, taskTodo);
-    after = {for (final t in (await store.boardDetail(boardId)).tasks) t.id: t};
-    expect(after[induction.id]!.status, taskInProgress);
+      // Reopening a leaf moves ancestors back to in_progress.
+      await store.setTaskStatus(lenz.id, taskTodo);
+      after = {
+        for (final t in (await store.boardDetail(boardId)).tasks) t.id: t,
+      };
+      expect(after[induction.id]!.status, taskInProgress);
 
-    // Manual completion of root cascades to all unfinished descendants.
-    await store.setTaskStatus(root.id, taskDone);
-    after = {for (final t in (await store.boardDetail(boardId)).tasks) t.id: t};
-    expect(after[root.id]!.status, taskDone);
-    expect(after[coulomb.id]!.status, taskDone);
-    expect(after[induction.id]!.status, taskDone);
-    expect(after[lenz.id]!.status, taskDone);
-  });
+      // Manual completion of root cascades to all unfinished descendants.
+      await store.setTaskStatus(root.id, taskDone);
+      after = {
+        for (final t in (await store.boardDetail(boardId)).tasks) t.id: t,
+      };
+      expect(after[root.id]!.status, taskDone);
+      expect(after[coulomb.id]!.status, taskDone);
+      expect(after[induction.id]!.status, taskDone);
+      expect(after[lenz.id]!.status, taskDone);
+    },
+  );
 
-  test("prevents parent cycles and recomputes parent after child delete", () async {
-    final boardId = await store.saveBoard(title: "数学");
-    final parentId = await store.createTask(boardId: boardId, title: "函数");
-    final child1 = await store.createTask(
-      boardId: boardId,
-      parentId: parentId,
-      title: "单调性",
-      status: taskDone,
-    );
-    final child2 = await store.createTask(
-      boardId: boardId,
-      parentId: parentId,
-      title: "奇偶性",
-      status: taskTodo,
-    );
+  test(
+    "prevents parent cycles and recomputes parent after child delete",
+    () async {
+      final boardId = await store.saveBoard(title: "数学");
+      final parentId = await store.createTask(boardId: boardId, title: "函数");
+      final child1 = await store.createTask(
+        boardId: boardId,
+        parentId: parentId,
+        title: "单调性",
+        status: taskDone,
+      );
+      final child2 = await store.createTask(
+        boardId: boardId,
+        parentId: parentId,
+        title: "奇偶性",
+        status: taskTodo,
+      );
 
-    await expectLater(
-      store.updateTask(id: parentId, parentId: child1, updateParent: true),
-      throwsFormatException,
-    );
+      await expectLater(
+        store.updateTask(id: parentId, parentId: child1, updateParent: true),
+        throwsFormatException,
+      );
 
-    await store.deleteTask(child2);
-    final detail = await store.boardDetail(boardId);
-    final parent = detail.tasks.firstWhere((t) => t.id == parentId);
-    expect(parent.status, taskDone);
-  });
+      await store.deleteTask(child2);
+      final detail = await store.boardDetail(boardId);
+      final parent = detail.tasks.firstWhere((t) => t.id == parentId);
+      expect(parent.status, taskDone);
+    },
+  );
 
   test("AI task tools enforce read-only vs user-confirmed writes", () async {
     final dir = await Directory.systemTemp.createTemp("task-tools-test");

@@ -233,9 +233,7 @@ class _AiSettingsScreenState extends ConsumerState<AiSettingsScreen> {
       }
       _effort = AiOptions(_candidate()).preferredEffort;
       if (info.contextLength != null) {
-        _maxContext.text = info.contextLength!
-            .clamp(4096, 1048576)
-            .toString();
+        _maxContext.text = info.contextLength!.clamp(4096, 1048576).toString();
       }
     });
     _scheduleSave();

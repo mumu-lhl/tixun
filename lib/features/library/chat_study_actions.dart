@@ -145,7 +145,8 @@ String _formatToolArgValue(String key, Object? value) {
         final parts = <String>[
           if (item["title"] != null) item["title"].toString(),
           if (item["status"] != null) item["status"].toString(),
-          if (item["id"] != null && item["title"] == null) item["id"].toString(),
+          if (item["id"] != null && item["title"] == null)
+            item["id"].toString(),
         ];
         lines.add("- ${parts.join(' · ')}");
       }

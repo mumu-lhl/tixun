@@ -76,7 +76,10 @@ void main() {
         t,
         () =>
             find.byKey(const Key("assign-modules")).evaluate().isNotEmpty &&
-            t.widget<TextButton>(find.byKey(const Key("assign-modules"))).onPressed != null,
+            t
+                    .widget<TextButton>(find.byKey(const Key("assign-modules")))
+                    .onPressed !=
+                null,
       );
       await click(t, find.byKey(const Key("assign-modules")));
       await ready(
@@ -114,7 +117,10 @@ void main() {
         t,
         () =>
             find.byKey(const Key("assign-modules")).evaluate().isNotEmpty &&
-            t.widget<TextButton>(find.byKey(const Key("assign-modules"))).onPressed != null,
+            t
+                    .widget<TextButton>(find.byKey(const Key("assign-modules")))
+                    .onPressed !=
+                null,
       );
       await click(t, find.byKey(const Key("assign-modules")));
       await ready(

@@ -302,88 +302,82 @@ class TaskStore extends DatabaseNotifier {
     ),
   ]);
 
-  Future<void> updateTasksBatch(List<TaskPatch> patches) =>
-      runOperation(() async {
-        if (patches.isEmpty) {
-          throw const FormatException("No task updates provided");
+  Future<void> updateTasksBatch(
+    List<TaskPatch> patches,
+  ) => runOperation(() async {
+    if (patches.isEmpty) {
+      throw const FormatException("No task updates provided");
+    }
+    final now = DateTime.now();
+    final touchedBoards = <String>{};
+    await db.transaction(() async {
+      for (final patch in patches) {
+        final current = await (db.select(
+          db.studyTasks,
+        )..where((t) => t.id.equals(patch.id))).getSingleOrNull();
+        if (current == null) {
+          throw const FormatException("Task not found");
         }
-        final now = DateTime.now();
-        final touchedBoards = <String>{};
-        await db.transaction(() async {
-          for (final patch in patches) {
-            final current = await (db.select(
+        if (patch.status != null && !taskStatuses.contains(patch.status)) {
+          throw const FormatException("Invalid task status");
+        }
+        final nextTitle = patch.title?.trim();
+        if (nextTitle != null &&
+            (nextTitle.isEmpty || nextTitle.length > 200)) {
+          throw const FormatException("Invalid task title");
+        }
+        final nextNotes = patch.notes?.trim();
+        if (nextNotes != null && nextNotes.length > 2000) {
+          throw const FormatException("Invalid task notes");
+        }
+        final oldParentId = current.parentId;
+        var nextParentId = oldParentId;
+        if (patch.updateParent) {
+          nextParentId = patch.parentId;
+          if (nextParentId != null) {
+            final boardTasks = await (db.select(
               db.studyTasks,
-            )..where((t) => t.id.equals(patch.id))).getSingleOrNull();
-            if (current == null) {
-              throw const FormatException("Task not found");
+            )..where((t) => t.boardId.equals(current.boardId))).get();
+            if (!boardTasks.any((t) => t.id == nextParentId)) {
+              throw const FormatException("Parent task not found");
             }
-            if (patch.status != null && !taskStatuses.contains(patch.status)) {
-              throw const FormatException("Invalid task status");
+            if (_wouldCreateCycle(boardTasks, current.id, nextParentId)) {
+              throw const FormatException("Parent task cannot form a cycle");
             }
-            final nextTitle = patch.title?.trim();
-            if (nextTitle != null &&
-                (nextTitle.isEmpty || nextTitle.length > 200)) {
-              throw const FormatException("Invalid task title");
-            }
-            final nextNotes = patch.notes?.trim();
-            if (nextNotes != null && nextNotes.length > 2000) {
-              throw const FormatException("Invalid task notes");
-            }
-            final oldParentId = current.parentId;
-            var nextParentId = oldParentId;
-            if (patch.updateParent) {
-              nextParentId = patch.parentId;
-              if (nextParentId != null) {
-                final boardTasks =
-                    await (db.select(db.studyTasks)
-                          ..where((t) => t.boardId.equals(current.boardId)))
-                        .get();
-                if (!boardTasks.any((t) => t.id == nextParentId)) {
-                  throw const FormatException("Parent task not found");
-                }
-                if (_wouldCreateCycle(boardTasks, current.id, nextParentId)) {
-                  throw const FormatException(
-                    "Parent task cannot form a cycle",
-                  );
-                }
-              }
-            }
-            await (db.update(
-              db.studyTasks,
-            )..where((t) => t.id.equals(current.id))).write(
-              StudyTasksCompanion(
-                title: nextTitle == null
-                    ? const Value.absent()
-                    : Value(nextTitle),
-                notes: nextNotes == null
-                    ? const Value.absent()
-                    : Value(nextNotes),
-                status: patch.status == null
-                    ? const Value.absent()
-                    : Value(patch.status!),
-                parentId: patch.updateParent
-                    ? Value(nextParentId)
-                    : const Value.absent(),
-                updatedAt: Value(now),
-              ),
-            );
-            // Manual completion of a parent task cascades to unfinished
-            // descendants so the tree stays consistent.
-            if (patch.status == taskDone) {
-              await _markDescendantsDone(current.boardId, current.id, now);
-            }
-            if (patch.updateParent && oldParentId != nextParentId) {
-              await _recomputeAncestors(current.boardId, oldParentId, now);
-            }
-            await _recomputeAncestors(current.boardId, nextParentId, now);
-            touchedBoards.add(current.boardId);
           }
-          for (final boardId in touchedBoards) {
-            await _touchBoard(boardId, now);
-          }
-        });
-        changed();
-      });
+        }
+        await (db.update(
+          db.studyTasks,
+        )..where((t) => t.id.equals(current.id))).write(
+          StudyTasksCompanion(
+            title: nextTitle == null ? const Value.absent() : Value(nextTitle),
+            notes: nextNotes == null ? const Value.absent() : Value(nextNotes),
+            status: patch.status == null
+                ? const Value.absent()
+                : Value(patch.status!),
+            parentId: patch.updateParent
+                ? Value(nextParentId)
+                : const Value.absent(),
+            updatedAt: Value(now),
+          ),
+        );
+        // Manual completion of a parent task cascades to unfinished
+        // descendants so the tree stays consistent.
+        if (patch.status == taskDone) {
+          await _markDescendantsDone(current.boardId, current.id, now);
+        }
+        if (patch.updateParent && oldParentId != nextParentId) {
+          await _recomputeAncestors(current.boardId, oldParentId, now);
+        }
+        await _recomputeAncestors(current.boardId, nextParentId, now);
+        touchedBoards.add(current.boardId);
+      }
+      for (final boardId in touchedBoards) {
+        await _touchBoard(boardId, now);
+      }
+    });
+    changed();
+  });
 
   Future<void> deleteTask(String id) => deleteTasksBatch([id]);
 
@@ -535,9 +529,8 @@ class TaskStore extends DatabaseNotifier {
     )..where((t) => t.boardId.equals(boardId))).get();
     final subtree = _collectSubtreeIds(boardTasks, rootId)..remove(rootId);
     if (subtree.isEmpty) return;
-    await (db.update(db.studyTasks)..where(
-          (t) => t.id.isIn(subtree) & t.status.equals(taskDone).not(),
-        ))
+    await (db.update(db.studyTasks)
+          ..where((t) => t.id.isIn(subtree) & t.status.equals(taskDone).not()))
         .write(
           StudyTasksCompanion(status: Value(taskDone), updatedAt: Value(now)),
         );
@@ -573,13 +566,11 @@ class TaskStore extends DatabaseNotifier {
           : taskInProgress;
       if (parent.status != derived) {
         final updatedParent = parent.copyWith(status: derived, updatedAt: now);
-        await (db.update(db.studyTasks)..where((t) => t.id.equals(cursor!)))
-            .write(
-              StudyTasksCompanion(
-                status: Value(derived),
-                updatedAt: Value(now),
-              ),
-            );
+        await (db.update(
+          db.studyTasks,
+        )..where((t) => t.id.equals(cursor!))).write(
+          StudyTasksCompanion(status: Value(derived), updatedAt: Value(now)),
+        );
         byId[cursor] = updatedParent;
         final siblings = childrenByParent[parent.parentId];
         if (siblings != null) {
@@ -591,7 +582,8 @@ class TaskStore extends DatabaseNotifier {
     }
   }
 
-  Future<void> _touchBoard(String boardId, DateTime now) => (db.update(
-    db.taskBoards,
-  )..where((b) => b.id.equals(boardId))).write(TaskBoardsCompanion(updatedAt: Value(now)));
+  Future<void> _touchBoard(String boardId, DateTime now) =>
+      (db.update(db.taskBoards)..where((b) => b.id.equals(boardId))).write(
+        TaskBoardsCompanion(updatedAt: Value(now)),
+      );
 }

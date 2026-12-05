@@ -95,7 +95,9 @@ extension _TaskBoardDialogs on _TaskBoardsScreenState {
                 key: const Key("task-board-save"),
                 onPressed: () async {
                   if (title.text.trim().isEmpty) {
-                    setDialogState(() => error = ctx.l10n.taskBoardTitleRequired);
+                    setDialogState(
+                      () => error = ctx.l10n.taskBoardTitleRequired,
+                    );
                     return;
                   }
                   String? id;
@@ -185,14 +187,18 @@ extension _TaskBoardDialogs on _TaskBoardsScreenState {
                       key: const Key("task-title-input"),
                       controller: title,
                       autofocus: true,
-                      decoration: InputDecoration(labelText: ctx.l10n.taskTitle),
+                      decoration: InputDecoration(
+                        labelText: ctx.l10n.taskTitle,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     TextField(
                       key: const Key("task-notes-input"),
                       controller: notes,
                       maxLines: 3,
-                      decoration: InputDecoration(labelText: ctx.l10n.taskNotes),
+                      decoration: InputDecoration(
+                        labelText: ctx.l10n.taskNotes,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     AppSelectField<String>(

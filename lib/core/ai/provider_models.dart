@@ -177,7 +177,8 @@ ProviderModelCatalog parseProviderModels(Object? data, {DateTime? now}) {
     if (normalizedStatus == "offline" || normalizedStatus == "deleted") {
       continue;
     }
-    final displayName = _optionalTrimmed(row["name"]) ??
+    final displayName =
+        _optionalTrimmed(row["name"]) ??
         _optionalTrimmed(row["display_name"]) ??
         id;
     final reasoningEfforts = advertisedReasoningLevels(row);
@@ -195,10 +196,7 @@ ProviderModelCatalog parseProviderModels(Object? data, {DateTime? now}) {
       ),
     );
   }
-  return ProviderModelCatalog(
-    models: models,
-    fetchedAt: now ?? DateTime.now(),
-  );
+  return ProviderModelCatalog(models: models, fetchedAt: now ?? DateTime.now());
 }
 
 bool? _parseVision(Map row) {
@@ -227,10 +225,10 @@ bool? _parseVision(Map row) {
     return _listContainsAny(modalities, const ["image", "vision"]);
   }
   if (modalities is Map && modalities["input"] is List) {
-    return _listContainsAny(
-      modalities["input"] as List,
-      const ["image", "vision"],
-    );
+    return _listContainsAny(modalities["input"] as List, const [
+      "image",
+      "vision",
+    ]);
   }
   if (arch is Map && arch["modality"] is String) {
     final modality = (arch["modality"] as String).toLowerCase();

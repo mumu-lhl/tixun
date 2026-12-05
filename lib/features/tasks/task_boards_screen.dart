@@ -70,10 +70,7 @@ class _TaskBoardsScreenState extends ConsumerState<TaskBoardsScreen> {
     ),
   };
 
-  Future<void> _openAiChat(
-    AppController c, {
-    required String prompt,
-  }) async {
+  Future<void> _openAiChat(AppController c, {required String prompt}) async {
     await c.prepareSubjectChat();
     if (!mounted) return;
     unawaited(context.push("/chat", extra: prompt));
@@ -263,9 +260,11 @@ class _TaskBoardsScreenState extends ConsumerState<TaskBoardsScreen> {
         for (final t in all) {
           childrenByParent.putIfAbsent(t.parentId, () => []).add(t);
         }
-        final rows = <({StudyTask task, int depth, List<StudyTask> children})>[];
+        final rows =
+            <({StudyTask task, int depth, List<StudyTask> children})>[];
         void visit(String? parentId, int depth) {
-          for (final task in childrenByParent[parentId] ?? const <StudyTask>[]) {
+          for (final task
+              in childrenByParent[parentId] ?? const <StudyTask>[]) {
             final children = childrenByParent[task.id] ?? const <StudyTask>[];
             rows.add((task: task, depth: depth, children: children));
             if (children.isNotEmpty && !_collapsed.contains(task.id)) {
@@ -441,8 +440,7 @@ class _TaskBoardsScreenState extends ConsumerState<TaskBoardsScreen> {
               key: Key("task-add-child-${task.id}"),
               tooltip: context.l10n.taskAddChild,
               visualDensity: VisualDensity.compact,
-              onPressed: () =>
-                  _editTask(boardId: board.id, parentId: task.id),
+              onPressed: () => _editTask(boardId: board.id, parentId: task.id),
               icon: const Icon(Icons.subdirectory_arrow_right, size: 18),
             ),
             IconButton(
