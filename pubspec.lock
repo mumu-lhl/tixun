@@ -13,26 +13,26 @@ packages:
     dependency: "direct main"
     description:
       name: a2ui_agent
-      sha256: c4046bfc84265a6c93ab17b1cde2a2c0c1dfbbe647e41d06d5c0c5c7d6658314
+      sha256: "42c7df7e9cd9e2eb37f819f0e2cae67402aca13ef63b00798721b098dc9c7013"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.6.0"
   a2ui_core:
     dependency: "direct main"
     description:
       name: a2ui_core
-      sha256: d774a366d2e553809ff5f1168b84514312c3cd0bd9caf251b99ae8b94fde2ea1
+      sha256: b77173594a26f05f6c89ccca15b65728f40335017bed617b916f94fbdbf0fb31
       url: "https://pub.dev"
     source: hosted
-    version: "0.8.0"
+    version: "0.10.0"
   a2ui_flutter:
     dependency: "direct main"
     description:
       name: a2ui_flutter
-      sha256: c6eae36082659eddb393a9b0c551c4636ef1b66ae78fefe3e83111b33801e394
+      sha256: "0c4fd841dbd0dba6895d975412bfcc0f3755aa57f5739bba6ebe99865103660e"
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.6.0"
   analyzer:
     dependency: "direct dev"
     description:
@@ -1248,50 +1248,50 @@ packages:
     dependency: "direct main"
     description:
       name: serious_python
-      sha256: "24c2c0c0fb10b35f49e75ce3e86a0315bee8b8e490e933df589cfb6afd0a367e"
+      sha256: "592fedd15475c45ec492c8e17f7be41176e16b5f250e29447f20100643fc4ffa"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_android:
     dependency: transitive
     description:
       name: serious_python_android
-      sha256: "8fa652a57b719391bc9217f0c919e877972b51470d483bf83c9153bde1e413d3"
+      sha256: fddbb57ba0cc95f05720d23138e35ec5ab618bbd79dac6d00b0820d368d3288b
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_darwin:
     dependency: transitive
     description:
       name: serious_python_darwin
-      sha256: "7b9f41044e4023e0c9521af24c53fc4858a211da0e86cd9e60ada87602cd16ee"
+      sha256: "3306363d82945154aba897586723240800774a5e24ccef78815972aaa1ac76bf"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_linux:
     dependency: transitive
     description:
       name: serious_python_linux
-      sha256: "07deef3850b64934f6433c2fe64c26c3f1961bd87f90e6455162d4a096264637"
+      sha256: "53eaaf1e7a98b61d383fcaa7417a1f8b463c15c5525583722fa0e2c0d32f89a8"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_platform_interface:
     dependency: transitive
     description:
       name: serious_python_platform_interface
-      sha256: a678a633a4441a4050d245bad8f992437c2ccc6c66a35308d2e5f3541ef51844
+      sha256: c8b586ba3e911ede24c4d815e812b505a86c5586b9d457e8e3d3ec0c5c669a33
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_windows:
     dependency: transitive
     description:
       name: serious_python_windows
-      sha256: "8f34d8b6334ba4d3158bdc60cafcdb4ef75180cc7ff98907de684644ae14b5ea"
+      sha256: a9ec03ea896442a1a4cea763c70f94506d9468d1d6f465e24aab0d56d2f426e0
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   shelf:
     dependency: transitive
     description:
