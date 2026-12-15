@@ -285,10 +285,10 @@ packages:
     dependency: transitive
     description:
       name: crypto_keys
-      sha256: "6e473fff865ec757174dcc585d6eaa7f5f40bf3cb58f444ec5ab4a01e9083cf9"
+      sha256: "578f09e291a253094cc29bb415d3dac6c97e12de61465210e754e67d17b33e90"
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.1"
+    version: "0.3.2"
   csslib:
     dependency: transitive
     description:
@@ -357,18 +357,18 @@ packages:
     dependency: "direct main"
     description:
       name: drift
-      sha256: "3eafa443c385724806a8648129583b4b140b7472f3feb6d1f321bdcf0fc853d4"
+      sha256: "3b39fd2295fde089c0f7d7d5798ff53b75eea8155c808d9b37a345a1c0123f8d"
       url: "https://pub.dev"
     source: hosted
-    version: "2.35.4"
+    version: "2.36.0"
   drift_dev:
     dependency: "direct dev"
     description:
       name: drift_dev
-      sha256: "9a0fc61d9c32f4edf7d7b239a41ef00de4dc85634aaf9bbf6fbd80b924415671"
+      sha256: ebf92abb3b5eea78f9d39c7bcb69f824d70368173ec437f9b7dea69ac8a786ff
       url: "https://pub.dev"
     source: hosted
-    version: "2.35.3"
+    version: "2.36.0"
   dynamic_color:
     dependency: "direct main"
     description:
@@ -651,10 +651,10 @@ packages:
     dependency: "direct main"
     description:
       name: gpt_markdown
-      sha256: "948469e671fb6bce1d7ecdfb5b01b4ca5686741514f1274bf53b72452fecf07b"
+      sha256: f74e25c0d3adb51a2f2c8c2ca4148abe3c5dd260d6b0a4b84641793e4a44ba89
       url: "https://pub.dev"
     source: hosted
-    version: "1.4.1"
+    version: "1.4.2"
   graphs:
     dependency: transitive
     description:
@@ -832,10 +832,10 @@ packages:
     dependency: "direct main"
     description:
       name: jose
-      sha256: a0a339d0a0652dc1bd89f8b92d38479e07e16db83858fb55fa57212479f323f7
+      sha256: bfd2bdf2892ef2def477487d9e20347cf63705baa4c48a41e578baf7d75e3a07
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.5+2"
+    version: "0.3.8"
   js:
     dependency: transitive
     description:
@@ -912,10 +912,10 @@ packages:
     dependency: "direct main"
     description:
       name: markdown
-      sha256: ee85086ad7698b42522c6ad42fe195f1b9898e4d974a1af4576c1a3a176cada9
+      sha256: da4d5fb01371422ff394014df98687f37f6c1378ee7bbee858050bd3edb222f5
       url: "https://pub.dev"
     source: hosted
-    version: "7.3.1"
+    version: "7.4.0"
   matcher:
     dependency: transitive
     description:
@@ -1248,50 +1248,50 @@ packages:
     dependency: "direct main"
     description:
       name: serious_python
-      sha256: "24c2c0c0fb10b35f49e75ce3e86a0315bee8b8e490e933df589cfb6afd0a367e"
+      sha256: "592fedd15475c45ec492c8e17f7be41176e16b5f250e29447f20100643fc4ffa"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_android:
     dependency: transitive
     description:
       name: serious_python_android
-      sha256: "8fa652a57b719391bc9217f0c919e877972b51470d483bf83c9153bde1e413d3"
+      sha256: fddbb57ba0cc95f05720d23138e35ec5ab618bbd79dac6d00b0820d368d3288b
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_darwin:
     dependency: transitive
     description:
       name: serious_python_darwin
-      sha256: "7b9f41044e4023e0c9521af24c53fc4858a211da0e86cd9e60ada87602cd16ee"
+      sha256: "3306363d82945154aba897586723240800774a5e24ccef78815972aaa1ac76bf"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_linux:
     dependency: transitive
     description:
       name: serious_python_linux
-      sha256: "07deef3850b64934f6433c2fe64c26c3f1961bd87f90e6455162d4a096264637"
+      sha256: "53eaaf1e7a98b61d383fcaa7417a1f8b463c15c5525583722fa0e2c0d32f89a8"
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_platform_interface:
     dependency: transitive
     description:
       name: serious_python_platform_interface
-      sha256: a678a633a4441a4050d245bad8f992437c2ccc6c66a35308d2e5f3541ef51844
+      sha256: c8b586ba3e911ede24c4d815e812b505a86c5586b9d457e8e3d3ec0c5c669a33
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   serious_python_windows:
     dependency: transitive
     description:
       name: serious_python_windows
-      sha256: "8f34d8b6334ba4d3158bdc60cafcdb4ef75180cc7ff98907de684644ae14b5ea"
+      sha256: a9ec03ea896442a1a4cea763c70f94506d9468d1d6f465e24aab0d56d2f426e0
       url: "https://pub.dev"
     source: hosted
-    version: "6.1.3"
+    version: "6.1.4"
   shelf:
     dependency: transitive
     description:
@@ -1333,18 +1333,18 @@ packages:
     dependency: "direct main"
     description:
       name: sqlite3
-      sha256: "1ae2e821614e7b69628ecb64273e8bc5401b14ab166ee7ea0035c35bb136cbd7"
+      sha256: "8efa54b108f59226dbbadde218c7949e87ebccbe29eb9fa69d3dede486cb1e7d"
       url: "https://pub.dev"
     source: hosted
-    version: "3.9.2"
+    version: "3.9.3"
   sqlparser:
     dependency: transitive
     description:
       name: sqlparser
-      sha256: "8121dae2c5de4a1e39153d95c55f7fd1816e32d1232fe270bc415a4a370d6e47"
+      sha256: "8ee0cb620ec837a7da200ea55ffd618b19a0090d6e007fbad20122bed6c01de2"
       url: "https://pub.dev"
     source: hosted
-    version: "0.45.1"
+    version: "0.46.0"
   stack_trace:
     dependency: transitive
     description:
@@ -1493,42 +1493,42 @@ packages:
     dependency: "direct main"
     description:
       name: uuid
-      sha256: "9b129329f58692f6e6578329498a8fe9fbe98f090beb764ffbb8ee2eadd01dcd"
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
       url: "https://pub.dev"
     source: hosted
-    version: "4.6.0"
+    version: "4.7.0"
   val_highlight:
     dependency: "direct main"
     description:
       name: val_highlight
-      sha256: dbb36108dfc96aa09f544dc25dc769be0a60fa1c420a53bf23fadfafd7707049
+      sha256: "0614d9a7b816bb61ad8b07205336a3dafb12a1f6e7297a4e01f7b2695d06819e"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.1"
+    version: "1.0.0"
   val_highlight_flutter:
     dependency: "direct main"
     description:
       name: val_highlight_flutter
-      sha256: "68269b7050fce3f26e20d8884394fed1647153bc0b838bbd519ac8cc73612bb8"
+      sha256: "8890e92030937f4fdfe757b228bc816aad259911c0bc9ee4e6469b1f7acf3240"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.2"
+    version: "1.0.0"
   val_latex:
     dependency: transitive
     description:
       name: val_latex
-      sha256: ff7f4d937d4b84df4d79c3046aaeba85e1c198cc9f9ed2495567213865a5234c
+      sha256: "95c5b433a483f941d2722fd5c3e88b2acf43c9e5ae0ad75831c9ff3eabf8297d"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.4"
+    version: "1.0.0"
   val_latex_flutter:
     dependency: "direct main"
     description:
       name: val_latex_flutter
-      sha256: "7e80cd9c113e257c3f4ad779adb8a386e33e05ee2946960e3b96317ea6f47089"
+      sha256: "7b796a24689b7dac2fc551a8cb2ae0eca42cf8900f0370d24641c1725fdf82cd"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.4"
+    version: "1.0.0"
   vector_graphics:
     dependency: transitive
     description:
